@@ -26,15 +26,37 @@ export function FilterPanel({
   onClear,
 }: FilterPanelProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const [availableTags, setAvailableTags] = useState<string[]>(POPULAR_TAGS);
+  const [tagInput, setTagInput] = useState('');
 
   const hasActiveFilters = difficulty || cuisine || tags.length > 0;
 
   const toggleTag = (tag: string) => {
     if (tags.includes(tag)) {
+      // deselect: remove from selected tags
       onTagsChange(tags.filter(t => t !== tag));
+      // if this tag was added dynamically (not in POPULAR_TAGS), remove it from available list
+      if (!POPULAR_TAGS.includes(tag)) {
+        setAvailableTags(prev => prev.filter(t => t !== tag));
+      }
     } else {
+      // select: add to selected tags
       onTagsChange([...tags, tag]);
     }
+  };
+
+  const addTag = (raw: string) => {
+    const value = raw.trim().toLowerCase();
+    if (!value) return;
+    // If tag already exists in availableTags, just ensure it's selected
+    if (availableTags.includes(value)) {
+      if (!tags.includes(value)) onTagsChange([...tags, value]);
+    } else {
+      // add to available tags and select it
+      setAvailableTags(prev => [...prev, value]);
+      onTagsChange([...tags, value]);
+    }
+    setTagInput('');
   };
 
   return (
@@ -112,8 +134,30 @@ export function FilterPanel({
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Tags
                 </label>
+                <div className="mb-3 flex gap-2">
+                  <input
+                    type="text"
+                    value={tagInput}
+                    onChange={(e) => setTagInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        addTag(tagInput);
+                      }
+                    }}
+                    placeholder="Add tag and press Enter"
+                    className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                  />
+                  <button
+                    onClick={() => addTag(tagInput)}
+                    className="px-3 py-2 bg-orange-500 text-white rounded-lg font-medium hover:bg-orange-600 transition-colors"
+                  >
+                    Add
+                  </button>
+                </div>
+
                 <div className="flex flex-wrap gap-2">
-                  {POPULAR_TAGS.map((tag) => (
+                  {availableTags.map((tag) => (
                     <button
                       key={tag}
                       onClick={() => toggleTag(tag)}
@@ -134,6 +178,8 @@ export function FilterPanel({
               <button
                 onClick={() => {
                   onClear();
+                  setAvailableTags(POPULAR_TAGS);
+                  setTagInput('');
                   setIsOpen(false);
                 }}
                 className="flex-1 px-4 py-2.5 bg-gray-100 text-gray-700 rounded-lg font-medium hover:bg-gray-200 transition-colors"

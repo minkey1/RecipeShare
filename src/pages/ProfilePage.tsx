@@ -165,7 +165,7 @@ export function ProfilePage({ userId, onNavigate }: ProfilePageProps) {
                 <div className="flex items-center gap-2">
                   <Calendar className="w-5 h-5" />
                   <span>
-                    Joined {new Date(profile.created_at).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}
+                    Joined {new Date(profile.created_at).toLocaleDateString('en-US', {day:'numeric' , month: 'short', year: 'numeric' })}
                   </span>
                 </div>
               </div>
