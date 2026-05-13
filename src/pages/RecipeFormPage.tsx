@@ -1,20 +1,18 @@
 import { useState, useEffect } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
 import type { Ingredient, Tag } from '../lib/supabase';
 import { ArrowLeft, Plus, X, Loader2, Upload } from 'lucide-react';
 import { recipeService } from '../services/recipeService';
 import { useAuth } from '../contexts/AuthContext';
-
-type RecipeFormPageProps = {
-  recipeId?: string;
-  onNavigate: (page: string) => void;
-};
 
 type LocalIngredient = {
   name: string;
   quantity: string;
 };
 
-export function RecipeFormPage({ recipeId, onNavigate }: RecipeFormPageProps) {
+export function RecipeFormPage() {
+  const { id: recipeId } = useParams<{ id: string }>();
+  const navigate = useNavigate();
   const { user } = useAuth();
   const [loading, setLoading] = useState(false);
   const [title, setTitle] = useState('');
@@ -114,11 +112,11 @@ export function RecipeFormPage({ recipeId, onNavigate }: RecipeFormPageProps) {
 
       if (recipeId) {
         await recipeService.updateRecipe(recipeId, recipeData);
-        onNavigate(`recipe-${recipeId}`);
+        navigate(`/recipes/${recipeId}`);
       } else {
         // include the logged-in user's id when creating a recipe
         const newRecipe = await recipeService.createRecipe(recipeData, user.id);
-        onNavigate(`recipe-${newRecipe.id}`);
+        navigate(`/recipes/${newRecipe.id}`);
       }
     } catch (error: unknown) {
       console.error('Error saving recipe:', error);
@@ -141,7 +139,7 @@ export function RecipeFormPage({ recipeId, onNavigate }: RecipeFormPageProps) {
     <div className="min-h-screen bg-gray-50">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <button
-          onClick={() => onNavigate(recipeId ? `recipe-${recipeId}` : 'home')}
+          onClick={() => navigate(recipeId ? `/recipes/${recipeId}` : '/')}
           className="flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-6 transition-colors"
         >
           <ArrowLeft className="w-5 h-5" />
@@ -307,7 +305,7 @@ export function RecipeFormPage({ recipeId, onNavigate }: RecipeFormPageProps) {
             <div className="flex gap-4 pt-6">
               <button
                 type="button"
-                onClick={() => onNavigate(recipeId ? `recipe-${recipeId}` : 'home')}
+                onClick={() => navigate(recipeId ? `recipe-${recipeId}` : 'home')}
                 className="flex-1 px-6 py-3 border-2 border-gray-300 text-gray-700 rounded-lg font-medium hover:bg-gray-50 transition-colors"
               >
                 Cancel

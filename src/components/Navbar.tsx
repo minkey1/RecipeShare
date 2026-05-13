@@ -1,64 +1,64 @@
 import { ChefHat, Plus, User, LogOut, LogIn, UserPlus, Home, Users } from 'lucide-react';
 import { useState } from 'react';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 
-type NavbarProps = {
-  onNavigate: (page: string) => void;
-  currentPage: string;
-};
-
-export function Navbar({ onNavigate, currentPage }: NavbarProps) {
+export function Navbar() {
   const { user, profile, signOut } = useAuth();
   const [showDropdown, setShowDropdown] = useState(false);
+  const navigate = useNavigate();
+  const location = useLocation();
 
   const handleSignOut = async () => {
     try {
       await signOut();
       setShowDropdown(false);
-      onNavigate('home');
+      navigate('/');
     } catch (error) {
       console.error('Error signing out:', error);
     }
   };
+
+  const isActive = (path: string) => location.pathname === path;
 
   return (
     <nav className="bg-white border-b border-gray-200 sticky top-0 z-50 shadow-sm">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           <div className="flex items-center gap-8">
-            <button
-              onClick={() => onNavigate('home')}
+            <Link
+              to="/"
               className="flex items-center gap-2 text-orange-600 hover:text-orange-700 transition-colors"
             >
               <ChefHat className="w-8 h-8" />
               <span className="font-bold text-xl hidden sm:block">RecipeShare</span>
-            </button>
+            </Link>
 
             <div className="hidden md:flex items-center gap-1">
-              <button
-                onClick={() => onNavigate('home')}
+              <Link
+                to="/"
                 className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors ${
-                  currentPage === 'home'
+                  isActive('/')
                     ? 'bg-orange-50 text-orange-600'
                     : 'text-gray-700 hover:bg-gray-50'
                 }`}
               >
                 <Home className="w-5 h-5" />
                 Home
-              </button>
+              </Link>
 
               {user && (
-                <button
-                  onClick={() => onNavigate('following')}
+                <Link
+                  to="/following"
                   className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors ${
-                    currentPage === 'following'
+                    isActive('/following')
                       ? 'bg-orange-50 text-orange-600'
                       : 'text-gray-700 hover:bg-gray-50'
                   }`}
                 >
                   <Users className="w-5 h-5" />
                   Following
-                </button>
+                </Link>
               )}
             </div>
           </div>
@@ -66,13 +66,13 @@ export function Navbar({ onNavigate, currentPage }: NavbarProps) {
           <div className="flex items-center gap-3">
             {user ? (
               <>
-                <button
-                  onClick={() => onNavigate('create-recipe')}
+                <Link
+                  to="/create"
                   className="flex items-center gap-2 px-4 py-2 bg-orange-500 text-white rounded-lg font-medium hover:bg-orange-600 transition-colors"
                 >
                   <Plus className="w-5 h-5" />
                   <span className="hidden sm:inline">Add Recipe</span>
-                </button>
+                </Link>
 
                 <div className="relative">
                   <button
@@ -103,16 +103,14 @@ export function Navbar({ onNavigate, currentPage }: NavbarProps) {
                           <p className="font-semibold text-gray-900">{profile?.username}</p>
                           <p className="text-sm text-gray-500 truncate">{user.email}</p>
                         </div>
-                        <button
-                          onClick={() => {
-                            setShowDropdown(false);
-                            onNavigate(`profile-${user.id}`);
-                          }}
+                        <Link
+                          to={`/profile/${user.id}`}
+                          onClick={() => setShowDropdown(false)}
                           className="w-full flex items-center gap-3 px-4 py-2.5 text-gray-700 hover:bg-gray-50 transition-colors"
                         >
                           <User className="w-5 h-5" />
                           My Profile
-                        </button>
+                        </Link>
                         <button
                           onClick={handleSignOut}
                           className="w-full flex items-center gap-3 px-4 py-2.5 text-red-600 hover:bg-red-50 transition-colors"
@@ -127,20 +125,20 @@ export function Navbar({ onNavigate, currentPage }: NavbarProps) {
               </>
             ) : (
               <>
-                <button
-                  onClick={() => onNavigate('login')}
+                <Link
+                  to="/login"
                   className="flex items-center gap-2 px-4 py-2 text-gray-700 hover:bg-gray-50 rounded-lg font-medium transition-colors"
                 >
                   <LogIn className="w-5 h-5" />
                   <span className="hidden sm:inline">Login</span>
-                </button>
-                <button
-                  onClick={() => onNavigate('register')}
+                </Link>
+                <Link
+                  to="/register"
                   className="flex items-center gap-2 px-4 py-2 bg-orange-500 text-white rounded-lg font-medium hover:bg-orange-600 transition-colors"
                 >
                   <UserPlus className="w-5 h-5" />
                   <span className="hidden sm:inline">Sign Up</span>
-                </button>
+                </Link>
               </>
             )}
           </div>

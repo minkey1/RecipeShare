@@ -1,13 +1,14 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { ChefHat, Loader2, Mail, Lock, User } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 
 type AuthPageProps = {
   mode: 'login' | 'register';
-  onNavigate: (page: string) => void;
 };
 
-export function AuthPage({ mode, onNavigate }: AuthPageProps) {
+export function AuthPage({ mode }: AuthPageProps) {
+  const navigate = useNavigate();
   const { signIn, signUp } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -31,7 +32,7 @@ export function AuthPage({ mode, onNavigate }: AuthPageProps) {
         }
         await signUp(email, password, username);
       }
-      onNavigate('home');
+      navigate('/');
     } catch (err: any) {
       setError(err.message || 'An error occurred. Please try again.');
     } finally {

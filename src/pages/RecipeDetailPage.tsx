@@ -1,15 +1,13 @@
 import { useState, useEffect } from 'react';
-import { Clock, User, Edit2, Trash2, ChefHat, Loader2, ArrowLeft } from 'lucide-react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { Clock, User, CreditCard as Edit2, Trash2, ChefHat, Loader2, ArrowLeft } from 'lucide-react';
 import { recipeService, RecipeWithDetails } from '../services/recipeService';
 import { StarRating } from '../components/StarRating';
 import { useAuth } from '../contexts/AuthContext';
 
-type RecipeDetailPageProps = {
-  recipeId: string;
-  onNavigate: (page: string) => void;
-};
-
-export function RecipeDetailPage({ recipeId, onNavigate }: RecipeDetailPageProps) {
+export function RecipeDetailPage() {
+  const { id: recipeId } = useParams<{ id: string }>();
+  const navigate = useNavigate();
   const { user } = useAuth();
   const [recipe, setRecipe] = useState<RecipeWithDetails | null>(null);
   const [loading, setLoading] = useState(true);
@@ -55,7 +53,7 @@ export function RecipeDetailPage({ recipeId, onNavigate }: RecipeDetailPageProps
 
     try {
       await recipeService.deleteRecipe(recipe.id);
-      onNavigate('home');
+      navigate('/');
     } catch (error) {
       console.error('Error deleting recipe:', error);
     }
@@ -75,7 +73,7 @@ export function RecipeDetailPage({ recipeId, onNavigate }: RecipeDetailPageProps
         <div className="text-center">
           <p className="text-xl text-gray-600 mb-4">Recipe not found</p>
           <button
-            onClick={() => onNavigate('home')}
+            onClick={() => navigate('/')}
             className="px-6 py-2 bg-orange-500 text-white rounded-lg hover:bg-orange-600 transition-colors"
           >
             Back to Home
@@ -91,7 +89,7 @@ export function RecipeDetailPage({ recipeId, onNavigate }: RecipeDetailPageProps
     <div className="min-h-screen bg-gray-50">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <button
-          onClick={() => onNavigate('home')}
+          onClick={() => navigate('/')}
           className="flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-6 transition-colors"
         >
           <ArrowLeft className="w-5 h-5" />
@@ -121,7 +119,7 @@ export function RecipeDetailPage({ recipeId, onNavigate }: RecipeDetailPageProps
               <div className="flex-1">
                 <h1 className="text-4xl font-bold text-gray-900 mb-4">{recipe.title}</h1>
                 <button
-                  onClick={() => onNavigate(`profile-${recipe.user_id}`)}
+                  onClick={() => navigate(`/profile/${recipe.user_id}`)}
                   className="flex items-center gap-2 text-gray-600 hover:text-orange-600 transition-colors"
                 >
                   <User className="w-5 h-5" />
@@ -132,7 +130,7 @@ export function RecipeDetailPage({ recipeId, onNavigate }: RecipeDetailPageProps
               {isOwner && (
                 <div className="flex gap-2">
                   <button
-                    onClick={() => onNavigate(`edit-recipe-${recipe.id}`)}
+                    onClick={() => navigate(`/recipes/${recipe.id}/edit`)}
                     className="flex items-center gap-2 px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors"
                   >
                     <Edit2 className="w-4 h-4" />

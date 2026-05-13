@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
 import { User, Calendar, Loader2, Users, UserPlus, UserMinus } from 'lucide-react';
 import { profileService } from '../services/profileService';
 import { recipeService, RecipeWithDetails } from '../services/recipeService';
@@ -6,17 +7,14 @@ import { RecipeCard } from '../components/RecipeCard';
 import { useAuth } from '../contexts/AuthContext';
 import { Profile } from '../lib/supabase';
 
-type ProfilePageProps = {
-  userId: string;
-  onNavigate: (page: string) => void;
-};
-
 type ProfileWithStats = Profile & {
   followers_count: number;
   following_count: number;
 };
 
-export function ProfilePage({ userId, onNavigate }: ProfilePageProps) {
+export function ProfilePage() {
+  const { userId } = useParams<{ userId: string }>();
+  const navigate = useNavigate();
   const { user } = useAuth();
   const [profile, setProfile] = useState<ProfileWithStats | null>(null);
   const [recipes, setRecipes] = useState<RecipeWithDetails[]>([]);
@@ -67,7 +65,7 @@ export function ProfilePage({ userId, onNavigate }: ProfilePageProps) {
 
   const handleFollowToggle = async () => {
     if (!user) {
-      onNavigate('login');
+      navigate('/login');
       return;
     }
 
@@ -190,7 +188,7 @@ export function ProfilePage({ userId, onNavigate }: ProfilePageProps) {
               </p>
               {isOwnProfile && (
                 <button
-                  onClick={() => onNavigate('create-recipe')}
+                  onClick={() => navigate('create-recipe')}
                   className="mt-4 px-6 py-3 bg-orange-500 text-white rounded-lg font-medium hover:bg-orange-600 transition-colors"
                 >
                   Create Your First Recipe
@@ -203,7 +201,7 @@ export function ProfilePage({ userId, onNavigate }: ProfilePageProps) {
                 <RecipeCard
                   key={recipe.id}
                   recipe={recipe}
-                  onClick={() => onNavigate(`recipe-${recipe.id}`)}
+                  onClick={() => navigate(`/recipes/${recipe.id}`)}
                 />
               ))}
             </div>

@@ -1,14 +1,12 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Loader2, Users } from 'lucide-react';
 import { RecipeCard } from '../components/RecipeCard';
 import { recipeService, RecipeWithDetails } from '../services/recipeService';
 import { useAuth } from '../contexts/AuthContext';
 
-type FollowingPageProps = {
-  onNavigate: (page: string) => void;
-};
-
-export function FollowingPage({ onNavigate }: FollowingPageProps) {
+export function FollowingPage() {
+  const navigate = useNavigate();
   const { user } = useAuth();
   const [recipes, setRecipes] = useState<RecipeWithDetails[]>([]);
   const [loading, setLoading] = useState(true);
@@ -46,7 +44,7 @@ export function FollowingPage({ onNavigate }: FollowingPageProps) {
         <div className="text-center">
           <p className="text-xl text-gray-600 mb-4">Please sign in to see recipes from people you follow</p>
           <button
-            onClick={() => onNavigate('login')}
+            onClick={() => navigate('/login')}
             className="px-6 py-3 bg-orange-500 text-white rounded-lg font-medium hover:bg-orange-600 transition-colors"
           >
             Sign In
@@ -79,7 +77,7 @@ export function FollowingPage({ onNavigate }: FollowingPageProps) {
             <p className="text-xl text-gray-500 mb-2">No recipes yet</p>
             <p className="text-gray-400 mb-6">Follow other users to see their recipes here</p>
             <button
-              onClick={() => onNavigate('home')}
+              onClick={() => navigate('/')}
               className="px-6 py-3 bg-orange-500 text-white rounded-lg font-medium hover:bg-orange-600 transition-colors"
             >
               Explore Recipes
@@ -92,7 +90,7 @@ export function FollowingPage({ onNavigate }: FollowingPageProps) {
                 <RecipeCard
                   key={recipe.id}
                   recipe={recipe}
-                  onClick={() => onNavigate(`recipe-${recipe.id}`)}
+                  onClick={() => navigate(`/recipes/${recipe.id}`)}
                 />
               ))}
             </div>

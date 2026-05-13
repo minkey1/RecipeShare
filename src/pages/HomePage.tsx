@@ -1,15 +1,13 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { RecipeCard } from '../components/RecipeCard';
 import { SearchBar } from '../components/SearchBar';
 import { FilterPanel } from '../components/FilterPanel';
 import { recipeService, RecipeWithDetails, SearchFilters } from '../services/recipeService';
 
-type HomePageProps = {
-  onNavigate: (page: string) => void;
-};
-
-export function HomePage({ onNavigate }: HomePageProps) {
+export function HomePage() {
+  const navigate = useNavigate();
   const [recipes, setRecipes] = useState<RecipeWithDetails[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
@@ -111,7 +109,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                 <RecipeCard
                   key={recipe.id}
                   recipe={recipe}
-                  onClick={() => onNavigate(`recipe-${recipe.id}`)}
+                  onClick={() => navigate(`/recipes/${recipe.id}`)}
                 />
               ))}
             </div>
